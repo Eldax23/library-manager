@@ -1,5 +1,5 @@
 """
-Bytecode Inspector - shows how Python compiles the application's functions.
+Bytecode Inspector - shows how Python compiles any code typed into the app.
 
 Uses the `dis` module:
     dis.dis(func)               -> human readable disassembly
@@ -11,29 +11,6 @@ import inspect
 import io
 import sys
 import types
-
-from core import functional
-from core.library import Library
-from models import items, members
-
-
-def project_functions():
-    fee_calculator = functional.make_fee_calculator(1.0, 20.0)
-    return {
-        "Library.borrow": Library.borrow,
-        "Library.return_item": Library.return_item,
-        "Library.fee_for": Library.fee_for,
-        "make_fee_calculator": functional.make_fee_calculator,
-        "make_fee_calculator -> calculate": fee_calculator,
-        "make_counter": functional.make_counter,
-        "SORT_KEYS['Title']": functional.SORT_KEYS["Title"],
-        "text_matcher": functional.text_matcher,
-        "Book.__init__": items.Book.__init__,
-        "Book.describe": items.Book.describe,
-        "Rateable.average_rating": items.Rateable.average_rating,
-        "StudentAssistant.max_items": members.StudentAssistant.max_items,
-    }
-
 
 EXAMPLE_SOURCE = '''def late_fee(days_late, rate=1.0, max_fee=20.0):
     if days_late <= 0:

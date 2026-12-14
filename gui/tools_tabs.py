@@ -11,17 +11,8 @@ from gui.widgets import MONO_FONT, make_text, make_tree, set_text
 class BytecodeTab(ttk.Frame):
     def __init__(self, parent, app):
         super().__init__(parent, padding=10)
-        self.functions = bytecode_tools.project_functions()
-
-        top = ttk.LabelFrame(self, text="Application function", padding=8)
-        top.pack(fill="x")
-        self.function_var = tk.StringVar(value=next(iter(self.functions)))
-        ttk.Combobox(top, textvariable=self.function_var, values=list(self.functions),
-                     state="readonly", width=45).pack(side="left")
-        ttk.Button(top, text="Disassemble", command=self.show_project_function).pack(side="left", padx=6)
-
         middle = ttk.LabelFrame(self, text="Custom code", padding=8)
-        middle.pack(fill="x", pady=8)
+        middle.pack(fill="x", pady=(0, 8))
         self.source = tk.Text(middle, height=7, font=MONO_FONT, undo=True)
         self.source.pack(side="left", fill="x", expand=True)
         self.source.insert("1.0", bytecode_tools.EXAMPLE_SOURCE)
@@ -29,14 +20,10 @@ class BytecodeTab(ttk.Frame):
 
         output_frame, self.output = make_text(self, height=20)
         output_frame.pack(fill="both", expand=True)
-        self.show_project_function()
+        self.show_source()
 
     def refresh(self):
         pass
-
-    def show_project_function(self):
-        name = self.function_var.get()
-        set_text(self.output, bytecode_tools.full_report(self.functions[name], name))
 
     def show_source(self):
         source = self.source.get("1.0", "end")

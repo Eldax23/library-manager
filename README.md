@@ -26,7 +26,7 @@ Data is saved to `library_data.json` when the window is closed.
 | **Catalog** | Search, filter by type and status, sort, add/remove items, rate, reserve, mark staff picks, add new categories |
 | **Members** | Add/remove members of different types; each type has its own borrowing limit and late fee policy |
 | **Loans** | Borrow and return items, holiday season (doubled loan periods), late fees, loan history |
-| **Bytecode Inspector** | Shows the compiled bytecode (`dis`) of the application's functions or of any code typed in |
+| **Bytecode Inspector** | Shows the compiled bytecode (`dis`) of any code typed in |
 | **Activity Log** | Every library operation and how long it took (recorded by decorators) |
 
 ## Project structure
@@ -81,4 +81,4 @@ gui/
 | 4 | _name_ | Functions, lambdas, closures | `core/functional.py` | `make_fee_calculator` closure; `make_counter` with `nonlocal`; `SORT_KEYS` / `STATUS_FILTERS` lambda tables; `text_matcher` returns a lambda; `apply_filters` takes functions; `map` / `filter` / `reduce` | Catalog: search, sort and status filters; status bar statistics |
 | 5 | _name_ | Library logic | `core/library.py` | Business rules for borrow / return / reserve / rate; duck typing with `hasattr`; dynamic dispatch (`item.borrow`, `item.loan_days`); `fee_for()` searches `type(member).__mro__`; callbacks with `subscribe` | Loans: borrow, return with extra days late, fees for different member types; reference book refusal |
 | 6 | _name_ | Metaprogramming + storage | `core/metaprog.py`, `core/storage.py` | `type(name, bases, dict)` for new categories; class-level monkey patching (holiday season); instance-level patching with `types.MethodType` (staff pick); rebuilding objects from class names when loading JSON | Catalog: "New category" → add an item of it; "Toggle staff pick"; Loans: "Holiday season" |
-| 7 | _name_ | GUI + Bytecode Inspector | `gui/*`, `core/bytecode_tools.py` | Tkinter structure (`Tk`, `Notebook`, `Treeview`, dialogs); forms built from `FIELDS`; error handling in `report_callback_exception`; `dis` output, code objects, reading opcodes | Bytecode Inspector: disassemble an application function and a custom one |
+| 7 | _name_ | GUI + Bytecode Inspector | `gui/*`, `core/bytecode_tools.py` | Tkinter structure (`Tk`, `Notebook`, `Treeview`, dialogs); forms built from `FIELDS`; error handling in `report_callback_exception`; `dis` output, code objects, reading opcodes | Bytecode Inspector: type a function and disassemble it |
