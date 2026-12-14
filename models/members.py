@@ -1,7 +1,7 @@
 """
 Library members.
 
-Course concepts (Lab 6 - Object Models & Dynamic Dispatch):
+Concepts applied:
     * SINGLE inheritance : Member(Person), StudentMember(Member), Staff(Member), Librarian(Staff)
     * MULTIPLE inheritance + DIAMOND : StudentAssistant(StudentMember, Staff)
             Person

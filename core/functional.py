@@ -1,10 +1,10 @@
 """
 Functional helpers.
 
-Course concepts (Lab 5 - First-Class Functions, Closures & Decorators):
-    * make_fee_calculator -> function FACTORY / closure (like multiply_by(2) in the lab)
-    * make_counter        -> closure with `nonlocal` state (like create_counter() in the lab)
-    * SORT_KEYS / STATUS_FILTERS -> dispatch tables of lambdas (like `operations = {"add": lambda ...}`)
+Concepts applied:
+    * make_fee_calculator -> function FACTORY / closure
+    * make_counter        -> closure with `nonlocal` state
+    * SORT_KEYS / STATUS_FILTERS -> dispatch tables of lambdas
     * text_matcher        -> function that RETURNS a lambda (higher-order function)
     * apply_filters       -> function that RECEIVES functions (higher-order function)
     * summarize           -> map / filter / reduce with lambdas

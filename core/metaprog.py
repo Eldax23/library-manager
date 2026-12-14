@@ -1,9 +1,9 @@
 """
 Metaprogramming features of the app.
 
-Course concepts (Lab 7 - Metaprogramming):
+Concepts applied:
     * create_item_type     -> builds a NEW CLASS at runtime with the 3-argument type()
-    * enable_holiday_mode  -> CLASS-level monkey patching (replace loan_days on the classes)
+    * enable_holiday_mode  -> extended holiday loans: CLASS-level monkey patching (replace loan_days on the classes)
     * make_staff_pick      -> INSTANCE-level monkey patching with types.MethodType
 """
 import types

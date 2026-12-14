@@ -1,7 +1,7 @@
 """
-Bytecode Lab - practice for the exam question "show me the bytecode of this function".
+Bytecode Inspector - shows how Python compiles the application's functions.
 
-Uses the `dis` module exactly like the "bytecode python coding" lab:
+Uses the `dis` module:
     dis.dis(func)               -> human readable disassembly
     dis.get_instructions(func)  -> Instruction objects (opname, argval, offset, ...)
     func.__code__               -> code object (co_consts, co_varnames, co_names, ...)
@@ -17,50 +17,31 @@ from core.library import Library
 from models import items, members
 
 
-# ---------------------------------------------------------------- functions from the lab
-def sample_function(x, y):
-    total = x + y
-    if total > 10:
-        return total * 2
-    else:
-        return total - 2
-
-
-def fact(n):
-    res = 1
-    for i in range(1, n + 1):
-        res *= i
-    return res
-
-
 def project_functions():
     fee_calculator = functional.make_fee_calculator(1.0, 20.0)
     return {
-        "sample_function (from the lab)": sample_function,
-        "fact (from the lab)": fact,
-        "Library.borrow (decorated)": Library.borrow,
-        "Library.return_item (decorated)": Library.return_item,
-        "Library.fee_for (loop over MRO)": Library.fee_for,
-        "make_fee_calculator (closure factory)": functional.make_fee_calculator,
-        "fee calculator (the inner closure)": fee_calculator,
-        "make_counter (nonlocal)": functional.make_counter,
-        "SORT_KEYS['Title'] (lambda)": functional.SORT_KEYS["Title"],
-        "text_matcher (returns a lambda)": functional.text_matcher,
-        "Book.__init__ (super() call)": items.Book.__init__,
-        "Book.describe (f-string + super())": items.Book.describe,
+        "Library.borrow": Library.borrow,
+        "Library.return_item": Library.return_item,
+        "Library.fee_for": Library.fee_for,
+        "make_fee_calculator": functional.make_fee_calculator,
+        "make_fee_calculator -> calculate": fee_calculator,
+        "make_counter": functional.make_counter,
+        "SORT_KEYS['Title']": functional.SORT_KEYS["Title"],
+        "text_matcher": functional.text_matcher,
+        "Book.__init__": items.Book.__init__,
+        "Book.describe": items.Book.describe,
         "Rateable.average_rating": items.Rateable.average_rating,
         "StudentAssistant.max_items": members.StudentAssistant.max_items,
     }
 
 
-EXAMPLE_SOURCE = '''def average(numbers):
-    total = 0
-    for n in numbers:
-        total += n
-    return total / len(numbers)
+EXAMPLE_SOURCE = '''def late_fee(days_late, rate=1.0, max_fee=20.0):
+    if days_late <= 0:
+        return 0.0
+    return min(days_late * rate, max_fee)
 '''
 
-# Short explanations of the opcodes you will meet most (Python 3.11 - 3.14).
+# Short explanations of common opcodes (Python 3.11 - 3.14).
 OPCODE_HELP = {
     "RESUME": "start of the function (bookkeeping, does nothing visible)",
     "NOP": "does nothing",
@@ -192,10 +173,10 @@ def full_report(target, title=None):
     wrapped = not isinstance(target, types.CodeType) and inspect.unwrap(target) is not target
     header = [
         f"=== {title or code.co_name} ===",
-        f"Python {sys.version.split()[0]}  (bytecode is different in other Python versions!)",
+        f"Python {sys.version.split()[0]}  (bytecode differs between Python versions)",
     ]
     if wrapped:
-        header.append("Note: this function is decorated - showing the ORIGINAL function "
+        header.append("Decorated function: showing the original function "
                       "(inspect.unwrap follows __wrapped__ set by functools.wraps).")
     return "\n".join(header + [
         "",

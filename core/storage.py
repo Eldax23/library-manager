@@ -1,5 +1,5 @@
 """
-Saving / loading the library as JSON, plus demo data.
+Saving / loading the library as JSON, plus sample data.
 
 Dynamic language idea: objects are re-created from the CLASS NAME stored in the file
 (ITEM_REGISTRY["Book"] -> the Book class), and classes made at runtime with type()
@@ -76,7 +76,7 @@ def load_library(path):
 
 
 def seed_library():
-    """Demo data used the first time the app starts."""
+    """Sample data used the first time the app starts."""
     library = Library()
     add = library.add_item
     clean_code = add(Book("Clean Code", 2008, author="Robert C. Martin", isbn="9780132350884"))

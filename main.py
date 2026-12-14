@@ -1,8 +1,8 @@
 """
 Library Manager - Dynamic Languages practical project.
 
-Run:   python main.py            (loads library_data.json, or creates demo data)
-       python main.py --reset    (start again from the demo data)
+Run:   python main.py            (loads library_data.json, or creates sample data)
+       python main.py --reset    (start again from the sample data)
 """
 import os
 import sys

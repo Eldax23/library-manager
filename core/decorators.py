@@ -1,9 +1,8 @@
 """
 Decorators used across the project.
 
-Course concepts (Lab 5 - First-Class Functions, Closures & Decorators,
-                 Lab 7 - Metaprogramming / timing decorator):
-    * log_action(label)      -> configurable decorator FACTORY (3 levels, like @repeat(num_times=3))
+Concepts applied:
+    * log_action(label)      -> configurable decorator FACTORY (3 nested levels)
     * time_it                -> timing decorator using time.perf_counter()
     * require_text(*names)   -> validation decorator that uses inspect.signature (introspection)
     * make_registry_decorator-> returns a CLASS decorator (closure over a dict)
@@ -38,7 +37,7 @@ def log_action(label):
 
 
 def time_it(func):
-    """Measures how long each call takes (same idea as the Lab 7 timing decorator)."""
+    """Measures how long each call takes using time.perf_counter()."""
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
         start = time.perf_counter()

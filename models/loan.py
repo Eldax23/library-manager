@@ -1,9 +1,9 @@
 """
 Loan history record.
 
-Course concept (Lab 4 - Memory Management):
-    __slots__ removes the per-object __dict__, so thousands of LoanRecord objects
-    use less memory. The Memory Lab tab compares it with a normal class.
+Concept applied (memory management):
+    __slots__ removes the per-object __dict__, so the many LoanRecord objects
+    kept in the history use less memory, and no unexpected attributes can be added.
 """
 
 

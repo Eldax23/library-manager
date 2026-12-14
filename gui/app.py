@@ -4,7 +4,7 @@ from tkinter import messagebox, ttk
 
 from core.library import LibraryError
 from core.storage import save_library
-from gui.concept_tabs import ActivityTab, BytecodeTab, ClassExplorerTab, MemoryTab
+from gui.tools_tabs import ActivityTab, BytecodeTab
 from gui.library_tabs import CatalogTab, LoansTab, MembersTab
 
 
@@ -13,7 +13,7 @@ class LibraryApp(tk.Tk):
         super().__init__()
         self.library = library
         self.data_path = data_path
-        self.title("Library Manager - Dynamic Languages Project")
+        self.title("Library Manager")
         self.geometry("1180x760")
         self.minsize(980, 640)
 
@@ -27,8 +27,7 @@ class LibraryApp(tk.Tk):
         notebook.pack(fill="both", expand=True, padx=8, pady=(8, 0))
         self.tabs = []
         for title, tab_class in (("Catalog", CatalogTab), ("Members", MembersTab), ("Loans", LoansTab),
-                                 ("Class Explorer", ClassExplorerTab), ("Bytecode Lab", BytecodeTab),
-                                 ("Memory Lab", MemoryTab), ("Activity Log", ActivityTab)):
+                                 ("Bytecode Inspector", BytecodeTab), ("Activity Log", ActivityTab)):
             tab = tab_class(notebook, self)
             notebook.add(tab, text=f"  {title}  ")
             self.tabs.append(tab)

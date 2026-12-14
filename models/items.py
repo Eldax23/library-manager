@@ -1,13 +1,13 @@
 """
 Library items.
 
-Course concepts (Lab 6 - Object Models & Dynamic Dispatch):
+Concepts applied:
     * SINGLE inheritance   : EBook(Book), ReferenceBook(Book)
     * MULTIPLE inheritance : Book(LibraryItem, Borrowable, Reservable, Rateable)
     * DIAMOND + MRO (C3)   : Borrowable, Reservable and Rateable all inherit ItemFeature,
                              cooperative super() calls walk the whole MRO once.
     * Polymorphism         : describe(), loan_days(), borrow() behave differently per class.
-    * Protocol (duck typing / structural typing, from Protocol.txt)
+    * Protocol (duck typing / structural typing)
 """
 from datetime import date, timedelta
 from typing import Protocol

@@ -1,13 +1,13 @@
 """
 The Library: all business logic (no GUI code here).
 
-Course concepts:
-    * Decorators on methods      : @log_action(...), @time_it            (Lab 5 / Lab 7)
-    * Closures                   : fee policies, transaction counter     (Lab 5)
-    * Event callbacks            : subscribe(callback) -> GUI refreshes  (Lab 5 "callbacks")
-    * Duck typing / introspection: hasattr(item, "borrow")               (Lab 6)
-    * Dynamic dispatch           : item.borrow(...) / item.loan_days()   (Lab 6)
-    * MRO walking                : fee_for() searches type(member).__mro__ (Lab 6)
+Concepts applied:
+    * Decorators on methods      : @log_action(...), @time_it
+    * Closures                   : fee policies, transaction counter
+    * Event callbacks            : subscribe(callback) -> GUI refreshes
+    * Duck typing / introspection: hasattr(item, "borrow")
+    * Dynamic dispatch           : item.borrow(...) / item.loan_days()
+    * MRO walking                : fee_for() searches type(member).__mro__
 """
 from datetime import date
 
@@ -121,7 +121,7 @@ class Library:
     @log_action("Return")
     @time_it
     def return_item(self, item_id, extra_days_late=0):
-        """Returns (days_late, fee). extra_days_late lets you simulate a late return in the demo."""
+        """Returns (days_late, fee). extra_days_late adds days on top of the real delay."""
         item = self.get_item(item_id)
         if getattr(item, "borrowed_by", None) is None:
             raise LibraryError(f"'{item.title}' is not borrowed")

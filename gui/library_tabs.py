@@ -63,13 +63,13 @@ class CatalogTab(ttk.Frame):
         buttons.pack(fill="x")
         for text, command in (("Add item", self.add_item), ("Remove", self.remove_item),
                               ("Rate", self.rate_item), ("Reserve", self.reserve_item),
-                              ("Toggle staff pick", self.toggle_staff_pick)):
+                              ("Toggle staff pick", self.toggle_staff_pick),
+                              ("New category", self.new_category)):
             ttk.Button(buttons, text=text, command=command).pack(side="left", padx=(0, 6))
 
         details_frame, self.details = make_text(self, height=5)
         details_frame.pack(fill="x", pady=(8, 0))
-        set_text(self.details, "Select an item to see describe() - the same call gives a different "
-                               "result for every class (polymorphism).")
+        set_text(self.details, "Select an item to see its details.")
 
     def refresh(self):
         self.kind_combo.configure(values=["All", *ITEM_REGISTRY])
@@ -98,13 +98,16 @@ class CatalogTab(ttk.Frame):
         if not selection:
             return
         item = self.library.get_item(selection[0])
-        cls = type(item)
-        set_text(self.details, "\n".join([
-            f"describe()  -> {item.describe()}",
-            f"loan_days() -> {item.loan_days()} days",
-            f"type: {cls.__name__}    MRO: {' -> '.join(c.__name__ for c in cls.__mro__)}",
-            f"instance attributes (vars): {sorted(vars(item))}",
-        ]))
+        features = getattr(item, "features", lambda: [])()
+        lines = [item.describe(),
+                 f"Loan period: {item.loan_days()} days" if item.CAN_LEAVE else "Loan period: cannot be borrowed",
+                 f"Status: {item_status(self.library, item)}",
+                 f"Features: {', '.join(features) or '-'}"]
+        queue = getattr(item, "reservations", [])
+        if queue:
+            names = [self.library.members[m].name for m in queue if m in self.library.members]
+            lines.append(f"Reservation queue: {', '.join(names)}")
+        set_text(self.details, "\n".join(lines))
 
     def add_item(self):
         result = TypedFormDialog(self, "Add item", ITEM_REGISTRY).show()
@@ -144,6 +147,18 @@ class CatalogTab(ttk.Frame):
         self.app.refresh_all()
         self.show_details()
 
+    def new_category(self):
+        """Creates a new item class at runtime with type() (see core/metaprog.py)."""
+        result = FormDialog(self, "New category", ["name", "based_on", "loan_days"],
+                            {"based_on": list(ITEM_REGISTRY)}).show()
+        if result:
+            if not result["loan_days"].isdigit():
+                raise ValueError("Loan days must be a whole number")
+            new_cls = metaprog.create_item_type(result["name"], result["based_on"], result["loan_days"])
+            self.app.refresh_all()
+            messagebox.showinfo("New category", f"Category '{new_cls.__name__}' was added. "
+                                                f"You can now add {new_cls.__name__} items.")
+
 
 # =========================================================================== Members
 class MembersTab(ttk.Frame):
@@ -164,7 +179,7 @@ class MembersTab(ttk.Frame):
 
         details_frame, self.details = make_text(self, height=9)
         details_frame.pack(fill="x")
-        set_text(self.details, "Select a member to see the class hierarchy and the fee policy.")
+        set_text(self.details, "Select a member to see their details.")
 
     def refresh(self):
         self.tree.delete(*self.tree.get_children())
@@ -183,11 +198,10 @@ class MembersTab(ttk.Frame):
         policy = self.library.fee_for(member)
         borrowed = [self.library.items[i].title for i in member.borrowed_ids if i in self.library.items]
         set_text(self.details, "\n".join([
-            f"describe()  -> {member.describe()}",
-            f"max_items() -> {member.max_items()}",
-            f"MRO: {' -> '.join(c.__name__ for c in type(member).__mro__)}",
-            f"fee policy (closure found by walking the MRO): {getattr(policy, 'description', 'free')}",
-            f"borrowed now: {', '.join(borrowed) or 'nothing'}",
+            member.describe(),
+            f"Borrowing limit: {member.max_items()} items",
+            f"Late fee policy: {getattr(policy, 'description', 'free')}",
+            f"Borrowed now: {', '.join(borrowed) or 'nothing'}",
         ]))
 
     def add_member(self):
@@ -224,6 +238,9 @@ class LoansTab(ttk.Frame):
         self.member_combo = ttk.Combobox(borrow_box, textvariable=self.member_var, state="readonly", width=50)
         self.member_combo.grid(row=1, column=1, padx=6, pady=2)
         ttk.Button(borrow_box, text="Borrow", command=self.borrow).grid(row=0, column=2, rowspan=2, padx=6)
+        self.holiday_var = tk.BooleanVar(value=metaprog.holiday_mode_enabled())
+        ttk.Checkbutton(borrow_box, text="Holiday season (double loan periods)", variable=self.holiday_var,
+                        command=self.toggle_holiday).grid(row=0, column=3, rowspan=2, padx=12)
 
         loans_box = ttk.LabelFrame(self, text="Currently borrowed", padding=10)
         loans_box.pack(fill="both", expand=True, pady=8)
@@ -232,12 +249,12 @@ class LoansTab(ttk.Frame):
         frame.pack(fill="both", expand=True)
         controls = ttk.Frame(loans_box)
         controls.pack(fill="x", pady=(6, 0))
-        ttk.Label(controls, text="Simulate extra days late:").pack(side="left")
+        ttk.Label(controls, text="Extra days late:").pack(side="left")
         self.late_var = tk.IntVar(value=0)
         ttk.Spinbox(controls, from_=0, to=60, textvariable=self.late_var, width=5).pack(side="left", padx=6)
         ttk.Button(controls, text="Return selected", command=self.return_item).pack(side="left", padx=6)
 
-        history_box = ttk.LabelFrame(self, text="History (LoanRecord objects use __slots__)", padding=10)
+        history_box = ttk.LabelFrame(self, text="History", padding=10)
         history_box.pack(fill="both", expand=True)
         columns = [("tx", "Tx"), ("item", "Item"), ("member", "Member"), ("borrowed", "Borrowed on"),
                    ("returned", "Returned on"), ("fee", "Fee (EGP)")]
@@ -267,6 +284,14 @@ class LoansTab(ttk.Frame):
                 record.tx_id, item.title if item else f"#{record.item_id}",
                 member.name if member else f"#{record.member_id}", record.borrowed_on,
                 record.returned_on or "-", f"{record.fee:.2f}" if record.returned_on else "-"))
+
+    def toggle_holiday(self):
+        """Class-level monkey patching of loan_days() (see core/metaprog.py)."""
+        if self.holiday_var.get():
+            metaprog.enable_holiday_mode()
+        else:
+            metaprog.disable_holiday_mode()
+        self.app.refresh_all()
 
     def borrow(self):
         if not self.item_var.get() or not self.member_var.get():

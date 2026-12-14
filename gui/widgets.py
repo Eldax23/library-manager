@@ -134,8 +134,7 @@ class TypedFormDialog(_ModalDialog):
             var = tk.StringVar()
             ttk.Entry(self.fields_frame, textvariable=var, width=36).grid(row=row, column=1, sticky="ew", pady=3)
             self.vars[field] = var
-        chain = " -> ".join(c.__name__ for c in cls.__mro__)
-        self.info.configure(text=f"MRO: {chain}")
+        self.info.configure(text=f"Based on: {', '.join(base.__name__ for base in cls.__bases__)}")
 
     def on_ok(self):
         cls = self.registry[self.type_var.get()]
