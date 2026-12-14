@@ -262,10 +262,12 @@ class LoansTab(ttk.Frame):
         frame.pack(fill="both", expand=True)
 
     def refresh(self):
-        available = [item for item in self.library.items.values()
-                     if item.CAN_LEAVE and getattr(item, "is_available", False)]
-        self.item_combo.configure(values=[f"{i.item_id} - {i.title} ({type(i).__name__}, "
-                                          f"{i.loan_days()} days)" for i in available])
+        # Reference books are listed too: the Library itself refuses them (ReferenceBook.borrow).
+        available = [item for item in self.library.items.values() if getattr(item, "is_available", False)]
+        self.item_combo.configure(values=[
+            f"{i.item_id} - {i.title} ({type(i).__name__}, "
+            + (f"{i.loan_days()} days)" if i.CAN_LEAVE else "reference only)")
+            for i in available])
         self.member_combo.configure(values=member_choices(self.library))
         if self.item_var.get() not in self.item_combo.cget("values"):
             self.item_var.set("")
