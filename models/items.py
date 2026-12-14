@@ -25,6 +25,18 @@ def print_description(thing: Describable) -> str:
     return thing.describe()
 
 
+def to_number(value, field, kind=int, default=None):
+    """Converts form text to a number, with a clear message instead of Python's own error."""
+    if value is None or str(value).strip() == "":
+        if default is not None:
+            return default
+        raise ValueError(f"'{field}' must not be empty")
+    try:
+        return kind(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"'{field}' must be a number, got {value!r}") from None
+
+
 # --------------------------------------------------------------------------- base class
 class LibraryItem:
     FIELDS = ("title", "year")   # used by the GUI to build forms dynamically (introspection)
@@ -33,13 +45,14 @@ class LibraryItem:
 
     @require_text("title")
     def __init__(self, title, year, item_id=None, **kwargs):
+        year = to_number(year, "year")      # validate before using up an id
         super().__init__(**kwargs)          # cooperative: continues along the MRO (to the mixins)
         if item_id is None:
             item_id = LibraryItem._next_id
         LibraryItem._next_id = max(LibraryItem._next_id, int(item_id) + 1)
         self.item_id = int(item_id)
         self.title = str(title).strip()
-        self.year = int(year)
+        self.year = year
 
     def loan_days(self):
         return 14
@@ -174,7 +187,7 @@ class DVD(LibraryItem, Borrowable, Rateable):
 
     def __init__(self, title, year, minutes=0, **kwargs):
         super().__init__(title=title, year=year, **kwargs)
-        self.minutes = int(minutes or 0)
+        self.minutes = to_number(minutes, "minutes", int, default=0)
 
     def loan_days(self):
         return 3
@@ -189,7 +202,7 @@ class EBook(Book):                                              # SINGLE inherit
 
     def __init__(self, title, year, author="", isbn="", file_size_mb=0.0, **kwargs):
         super().__init__(title, year, author, isbn, **kwargs)
-        self.file_size_mb = float(file_size_mb or 0)
+        self.file_size_mb = to_number(file_size_mb, "file_size_mb", float, default=0.0)
 
     def loan_days(self):
         return 21

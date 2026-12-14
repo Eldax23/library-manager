@@ -19,6 +19,23 @@ python main.py --reset   # delete saved data and start again from the sample dat
 
 Data is saved to `library_data.json` when the window is closed.
 
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+93 automated tests cover every part: the class hierarchies and MRO, decorators, closures and lambdas,
+the library rules and late fees, metaprogramming, saving and loading, the bytecode tools and the GUI
+screens (the GUI tests are skipped when no display is available).
+
+| File | Covers |
+|---|---|
+| `tests/test_models.py` | Parts 1–2: items, members, `LoanRecord` |
+| `tests/test_core.py` | Parts 3–5: decorators, functional helpers, `Library` rules |
+| `tests/test_meta_storage_bytecode.py` | Parts 6–7: `type()` categories, monkey patching, JSON, `dis` tools |
+| `tests/test_gui.py` | Part 7: every screen, driven by code |
+
 ## Features
 
 | Screen | What it does |
@@ -33,6 +50,7 @@ Data is saved to `library_data.json` when the window is closed.
 
 ```
 main.py                  entry point
+tests/                   automated tests (one file per group of parts)
 models/
     items.py             LibraryItem, feature mixins, Book / Magazine / DVD / EBook / ReferenceBook
     members.py           Person, Member, StudentMember, Staff, Librarian, StudentAssistant

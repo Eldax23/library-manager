@@ -139,5 +139,6 @@ class TypedFormDialog(_ModalDialog):
     def on_ok(self):
         cls = self.registry[self.type_var.get()]
         values = {field: var.get().strip() for field, var in self.vars.items()}
-        self.result = (cls, {k: v for k, v in values.items() if v != ""})
+        # Every field is passed, even empty ones: the classes validate them and raise clear errors.
+        self.result = (cls, values)
         self.destroy()

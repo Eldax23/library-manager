@@ -13,6 +13,7 @@ from models.items import LibraryItem
 
 CUSTOM_TYPES = []        # remembered so storage.py can re-create them on the next start
 _holiday_backup = {}     # class -> original loan_days function
+_holiday_factor = 2
 
 
 def create_item_type(name, base, loan_days):
@@ -26,7 +27,12 @@ def create_item_type(name, base, loan_days):
         raise ValueError(f"Unknown base type {base}")
 
     base_cls = ITEM_REGISTRY[base]
-    loan_days = int(loan_days)
+    try:
+        loan_days = int(loan_days)
+    except (TypeError, ValueError):
+        raise ValueError("Loan days must be a whole number") from None
+    if not 1 <= loan_days <= 365:
+        raise ValueError("Loan days must be between 1 and 365")
 
     def describe(self):
         return f"{name}: {base_cls.describe(self)}"
@@ -42,6 +48,8 @@ def create_item_type(name, base, loan_days):
         },
     )
     register_item_type(new_cls)   # calling a decorator manually
+    if holiday_mode_enabled():    # created during the holiday season: patch it like the others
+        _patch_loan_days(new_cls, _holiday_factor)
     CUSTOM_TYPES.append({"name": name, "base": base, "loan_days": loan_days})
     return new_cls
 
@@ -50,18 +58,25 @@ def holiday_mode_enabled():
     return bool(_holiday_backup)
 
 
+def _patch_loan_days(cls, factor):
+    """Class-level monkey patch: replace cls.loan_days with a version that multiplies it."""
+    original = cls.__dict__["loan_days"]
+    _holiday_backup[cls] = original
+
+    def patched(self, _original=original):      # default argument freezes THIS class's method
+        return _original(self) * factor
+    cls.loan_days = patched
+
+
 def enable_holiday_mode(factor=2):
     """Monkey patch: every class that defines loan_days gets a version that multiplies it."""
+    global _holiday_factor
     if _holiday_backup:
         return
+    _holiday_factor = factor
     for cls in [LibraryItem, *ITEM_REGISTRY.values()]:
-        if "loan_days" in cls.__dict__:
-            original = cls.__dict__["loan_days"]
-            _holiday_backup[cls] = original
-
-            def patched(self, _original=original):
-                return _original(self) * factor
-            cls.loan_days = patched
+        if "loan_days" in cls.__dict__:          # only classes that define it themselves
+            _patch_loan_days(cls, factor)
 
 
 def disable_holiday_mode():

@@ -19,7 +19,14 @@ DATA_PATH = os.path.join(BASE_DIR, "library_data.json")
 def main():
     if "--reset" in sys.argv and os.path.exists(DATA_PATH):
         os.remove(DATA_PATH)
-    library = load_library(DATA_PATH) or seed_library()
+    try:
+        library = load_library(DATA_PATH)
+    except (ValueError, KeyError, TypeError) as error:          # damaged or hand-edited file
+        backup = DATA_PATH + ".broken"
+        os.replace(DATA_PATH, backup)
+        print(f"Could not read {DATA_PATH} ({error}); moved it to {backup} and started fresh.")
+        library = None
+    library = library or seed_library()
     LibraryApp(library, DATA_PATH).mainloop()
 
 
