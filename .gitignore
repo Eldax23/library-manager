@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+library_data.json
+library_data.json.tmp
+.venv/
