@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 import tkinter as tk
+from tkinter import font, ttk
 import unittest
 from unittest import mock
 
@@ -256,6 +257,30 @@ class GuiTests(unittest.TestCase):
         loaded = load_library(self.path)
         self.assertEqual(len(loaded.items), 11)
         self.assertEqual(len(loaded.members), 5)
+
+    # ---------------------------------------------------------------- scaling + layout
+    def test_treeview_rowheight_fits_font_linespace(self):
+        style = ttk.Style(self.app)
+        row_height = int(style.lookup("Treeview", "rowheight"))
+        line_height = widgets.treeview_font(self.app, style).metrics("linespace")
+        self.assertGreaterEqual(row_height, 24)
+        self.assertGreaterEqual(row_height, line_height + 6)
+
+    def test_treeview_and_window_scale_for_large_fonts(self):
+        large_font = font.Font(self.app, family="DejaVu Sans", size=22)
+        large_linespace = large_font.metrics("linespace")
+        with mock.patch.object(app_module, "treeview_font", return_value=large_font), \
+             mock.patch.object(widgets, "treeview_font", return_value=large_font):
+            scaled_app = LibraryApp(seed_library(), self.path)
+            scaled_app.withdraw()
+            try:
+                row_height = int(ttk.Style(scaled_app).lookup("Treeview", "rowheight"))
+                self.assertGreaterEqual(row_height, large_linespace + 6)
+                catalog_tree = scaled_app.tabs[0].tree
+                self.assertGreater(catalog_tree.column("title", "width"), 290)
+                self.assertGreater(catalog_tree.column("status", "width"), 290)
+            finally:
+                scaled_app.destroy()
 
 
 if __name__ == "__main__":

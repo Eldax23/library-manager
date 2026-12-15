@@ -55,7 +55,7 @@ class CatalogTab(ttk.Frame):
 
         columns = [("id", "ID"), ("type", "Type"), ("title", "Title"), ("year", "Year"),
                    ("status", "Status"), ("rating", "Rating"), ("features", "Features (mixins)")]
-        frame, self.tree = make_tree(self, columns, [45, 110, 290, 60, 260, 60, 230], height=14)
+        frame, self.tree = make_tree(self, columns, [45, 110, 290, 60, 290, 60, 230], height=14)
         frame.pack(fill="both", expand=True, pady=8)
         self.tree.bind("<<TreeviewSelect>>", lambda event: self.show_details())
 
