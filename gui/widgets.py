@@ -1,8 +1,24 @@
 """Reusable Tkinter widgets."""
 import tkinter as tk
-from tkinter import ttk
+from tkinter import font, ttk
 
 MONO_FONT = ("DejaVu Sans Mono", 10)
+
+
+def treeview_font(widget, style=None):
+    """Return the Tk Font used by ttk.Treeview rows."""
+    style = style or ttk.Style(widget)
+    font_spec = style.lookup("Treeview", "font") or "TkDefaultFont"
+    if isinstance(font_spec, str) and font_spec in font.names():
+        return font.nametofont(font_spec)
+    return font.Font(widget, font=font_spec)
+
+
+def ui_scale(widget, style=None):
+    """Scale factor relative to a 96-DPI display with an 18 px line height."""
+    line_height = treeview_font(widget, style).metrics("linespace")
+    dpi_scale = float(widget.tk.call("tk", "scaling")) / (96 / 72)
+    return max(1.0, line_height / 18, dpi_scale)
 
 
 def pretty(field_name):
@@ -14,9 +30,10 @@ def make_tree(parent, columns, widths, height=12):
     frame = ttk.Frame(parent)
     tree = ttk.Treeview(frame, columns=[key for key, _ in columns], show="headings",
                         height=height, selectmode="browse")
+    scale = ui_scale(tree)
     for (key, heading), width in zip(columns, widths):
         tree.heading(key, text=heading)
-        tree.column(key, width=width, anchor="w", stretch=True)
+        tree.column(key, width=round(width * scale), anchor="w", stretch=True)
     scrollbar = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
     tree.configure(yscrollcommand=scrollbar.set)
     tree.pack(side="left", fill="both", expand=True)
